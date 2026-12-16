@@ -10,6 +10,44 @@ import { CompanyDashboard } from './pages/CompanyDashboard';
 import { SupervisorDashboard } from './pages/SupervisorDashboard';
 import { AgentDashboard } from './pages/AgentDashboard';
 
+class AppErrorBoundary extends React.Component<
+  { children: React.ReactNode },
+  { hasError: boolean; message: string }
+> {
+  constructor(props: { children: React.ReactNode }) {
+    super(props);
+    this.state = { hasError: false, message: '' };
+  }
+
+  static getDerivedStateFromError(error: Error) {
+    return { hasError: true, message: error?.message || 'Unexpected application error' };
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="min-h-screen bg-[#0B1020] text-white flex items-center justify-center p-6">
+          <div className="max-w-md w-full bg-[#171F33] border border-[#24304B] rounded-xl p-6 space-y-4 text-center">
+            <h2 className="text-lg font-bold text-red-400">Next Gen Call Center — Recovery</h2>
+            <p className="text-xs text-slate-300 font-mono break-words">{this.state.message}</p>
+            <button
+              onClick={() => {
+                localStorage.clear();
+                sessionStorage.clear();
+                window.location.href = '/';
+              }}
+              className="px-4 py-2 rounded-lg bg-[#8B5CF6] hover:bg-[#7C3AED] text-white text-sm font-semibold"
+            >
+              Reset Session & Reload
+            </button>
+          </div>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 const AppRouter: React.FC = () => {
   const { user, loading } = useAuth();
   const hasAgentInviteParam = new URLSearchParams(window.location.search).has('agent_id');
@@ -56,11 +94,13 @@ const AppRouter: React.FC = () => {
 };
 
 export const App: React.FC = () => (
-  <BrowserRouter>
-    <AuthProvider>
-      <AppRouter />
-    </AuthProvider>
-  </BrowserRouter>
+  <AppErrorBoundary>
+    <BrowserRouter>
+      <AuthProvider>
+        <AppRouter />
+      </AuthProvider>
+    </BrowserRouter>
+  </AppErrorBoundary>
 );
 
 export default App;

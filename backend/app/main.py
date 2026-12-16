@@ -116,9 +116,12 @@ if FRONTEND_DIST.is_dir():
 
     @app.get("/{full_path:path}", include_in_schema=False)
     async def serve_spa(full_path: str):
-        if full_path.startswith(("api/", "ws", "docs", "redoc", "openapi.json", "health")):
+        if full_path.startswith(("api/", "ws", "docs", "redoc", "openapi.json", "health", "assets/")):
             raise HTTPException(status_code=404, detail="Not found")
         candidate = FRONTEND_DIST / full_path
         if full_path and candidate.is_file():
             return FileResponse(str(candidate))
-        return FileResponse(str(FRONTEND_DIST / "index.html"))
+        return FileResponse(
+            str(FRONTEND_DIST / "index.html"),
+            headers={"Cache-Control": "no-cache, no-store, must-revalidate"},
+        )

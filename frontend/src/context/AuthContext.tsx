@@ -153,6 +153,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
     try {
       const data = await apiRequest('/auth/me');
+      if (!data || !data.user) {
+        clearTokens();
+        setUser(null);
+        setTenant(null);
+        return;
+      }
       setUser(data.user);
       setTenant(data.tenant);
       setBranding(data.branding);
@@ -173,9 +179,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     refreshMe();
   }, []);
 
-  // Connect authenticated tenant-isolated WebSocket
+  // Connect authenticated tenant-isolated WebSocket (skip on serverless hosts without WS support)
   useEffect(() => {
-    if (!user) {
+    if (!user || window.location.hostname.endsWith('.vercel.app')) {
       if (wsRef.current) {
         wsRef.current.close();
         wsRef.current = null;
