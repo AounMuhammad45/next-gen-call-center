@@ -1,0 +1,75 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+  html.dark body {
+    background-color: #0B1020;
+    color: #F8FAFC;
+  }
+}
+
+/* Night Mode: Dedicated low-light, low-glare palette */
+html.night body {
+  background-color: #070A12 !important;
+  color: #CBD5E1 !important;
+}
+
+html.night .night-bg {
+  background-color: #070A12 !important;
+}
+
+html.night .night-surface,
+html.night .card {
+  background-color: #101626 !important;
+  border-color: #1E273D !important;
+  color: #CBD5E1 !important;
+}
+
+html.night .night-sidebar {
+  background-color: #090D18 !important;
+  border-color: #1A2236 !important;
+}
+
+html.night .night-header {
+  background-color: #0D1220 !important;
+  border-color: #1E273D !important;
+}
+
+html.night .input {
+  background-color: #0B101D !important;
+  border-color: #232E47 !important;
+  color: #E2E8F0 !important;
+}
+
+/* Enterprise SaaS Card & Control Primitives (Light + Dark Navy #171F33 + Electric Purple #8B5CF6) */
+.card {
+  @apply bg-white dark:bg-[#171F33] border border-slate-200 dark:border-[#24304B] rounded-xl shadow-sm transition-colors;
+}
+
+.btn-primary {
+  @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-[#8B5CF6] hover:bg-[#7C3AED] text-white font-medium text-sm transition shadow-sm shadow-purple-500/20 disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-[#8B5CF6] focus:ring-offset-1 dark:focus:ring-offset-[#0B1020];
+}
+
+.btn-blue {
+  @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-[#3B82F6] hover:bg-blue-600 text-white font-medium text-sm transition disabled:opacity-50;
+}
+
+.btn-secondary {
+  @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-[#1E293B] dark:hover:bg-[#293548] text-slate-800 dark:text-slate-100 border border-transparent dark:border-[#2E3B56] font-medium text-sm transition disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-[#8B5CF6];
+}
+
+.btn-danger {
+  @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-[#EF4444] hover:bg-red-600 text-white font-medium text-sm transition disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-red-500;
+}
+
+.btn-success {
+  @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-[#22C55E] hover:bg-green-600 text-white font-medium text-sm transition disabled:opacity-50;
+}
+
+.input {
+  @apply w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-[#2A3754] bg-white dark:bg-[#0F172A] text-slate-900 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#8B5CF6];
+}

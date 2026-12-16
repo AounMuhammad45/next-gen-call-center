@@ -1,0 +1,111 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-nextgen}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-CHANGE_ME_DB_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-nextgen_dialer}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./backend/sql/postgres_rls.sql:/docker-entrypoint-initdb.d/99_rls.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-nextgen} -d ${POSTGRES_DB:-nextgen_dialer}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - nextgen_net
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - nextgen_net
+
+  asterisk:
+    build:
+      context: ./asterisk
+    restart: unless-stopped
+    # Note: For production SIP/RTP NAT traversal, either map RTP range or use network_mode: host
+    ports:
+      - "5060:5060/udp"
+      - "5060:5060/tcp"
+      - "5061:5061/tcp"
+      - "8088:8088"
+      - "8089:8089"
+      - "10000-10200:10000-10200/udp"
+    volumes:
+      - ./asterisk/config:/etc/asterisk:ro
+      - recordings_data:/var/spool/nextgen/recordings
+    networks:
+      - nextgen_net
+
+  backend:
+    build:
+      context: ./backend
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-nextgen}:${POSTGRES_PASSWORD:-CHANGE_ME_DB_PASSWORD}@postgres:5432/${POSTGRES_DB:-nextgen_dialer}
+      REDIS_URL: redis://redis:6379/0
+      ASTERISK_AMI_HOST: asterisk
+      ASTERISK_ARI_URL: http://asterisk:8088/ari
+      RECORDINGS_DIR: /var/spool/nextgen/recordings
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - recordings_data:/var/spool/nextgen/recordings
+    networks:
+      - nextgen_net
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_BASE_URL: /api/v1
+        VITE_ASTERISK_WSS_URL: ${ASTERISK_WSS_URL:-wss://dialer.example.com/ws-asterisk}
+    restart: unless-stopped
+    depends_on:
+      - backend
+    networks:
+      - nextgen_net
+
+  nginx:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./nginx/certs:/etc/nginx/certs:ro
+    depends_on:
+      - frontend
+      - backend
+      - asterisk
+    networks:
+      - nextgen_net
+
+volumes:
+  postgres_data:
+  redis_data:
+  recordings_data:
+
+networks:
+  nextgen_net:
+    driver: bridge

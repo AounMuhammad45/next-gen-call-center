@@ -1,0 +1,26 @@
+# Environment & Vercel
+.vercel
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Python
+backend/.venv/
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+backend/.pytest_cache/
+
+# Node / Frontend
+frontend/node_modules/
+frontend/dist/
+
+# Local temp, databases, recordings & backups
+.tmp/
+*.db
+*.sqlite
+*.sqlite3
+recordings/
+backups/
+backend/recordings/
