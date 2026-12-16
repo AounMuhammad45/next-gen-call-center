@@ -1,6 +1,14 @@
-# NEXTGEN DIALER — Commercial Multi-Tenant SaaS Call Center Dialer
+# NEXTGEN DIALER — Commercial Multi-Tenant Call Center Dialer
 
-NEXTGEN DIALER is an enterprise, VICIdial-inspired, multi-tenant SaaS call center dialer platform built with **React + TypeScript + Tailwind CSS**, **Python FastAPI + SQLAlchemy + Alembic**, **PostgreSQL**, **Redis**, and **Asterisk PBX (PJSIP + WebRTC + ARI/AMI)**.
+**Live Deployment (Vercel):** [https://next-gen-call-center.vercel.app](https://next-gen-call-center.vercel.app)
+
+- **Welcome Screen:** https://next-gen-call-center.vercel.app
+- **Agent Login:** https://next-gen-call-center.vercel.app/agent-login
+- **Timeclock:** https://next-gen-call-center.vercel.app/timeclock
+- **Administration:** https://next-gen-call-center.vercel.app/admin-login
+- **API Docs (Swagger):** https://next-gen-call-center.vercel.app/docs
+
+NEXTGEN DIALER is an enterprise, VICIdial-inspired, multi-tenant call center dialer platform built with **React + TypeScript + Tailwind CSS**, **Python FastAPI + SQLAlchemy + Alembic**, **PostgreSQL**, **Redis**, and **Asterisk PBX (PJSIP + WebRTC + ARI/AMI)**.
 
 ## Key Capabilities
 
