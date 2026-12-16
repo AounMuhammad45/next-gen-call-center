@@ -149,6 +149,41 @@ export const AgentDashboard: React.FC = () => {
   const [sipRegistered, setSipRegistered] = useState(false);
   const uaRef = useRef<UserAgent | null>(null);
   const sessionRef = useRef<any>(null);
+  const remoteAudioRef = useRef<HTMLAudioElement | null>(null);
+
+  const attachRemoteAudio = (session: any) => {
+    try {
+      const pc = session?.sessionDescriptionHandler?.peerConnection;
+      if (!pc || !remoteAudioRef.current) return;
+      const remoteStream = new MediaStream();
+      pc.getReceivers().forEach((receiver: RTCRtpReceiver) => {
+        if (receiver.track && receiver.track.kind === 'audio') {
+          remoteStream.addTrack(receiver.track);
+        }
+      });
+      remoteAudioRef.current.srcObject = remoteStream;
+      remoteAudioRef.current.play().catch(() => {});
+    } catch {
+      // ignore
+    }
+  };
+
+  const toggleMute = () => {
+    const nextMuted = !isMuted;
+    setIsMuted(nextMuted);
+    try {
+      const pc = sessionRef.current?.sessionDescriptionHandler?.peerConnection;
+      if (pc) {
+        pc.getSenders().forEach((sender: RTCRtpSender) => {
+          if (sender.track && sender.track.kind === 'audio') {
+            sender.track.enabled = !nextMuted;
+          }
+        });
+      }
+    } catch {
+      // ignore
+    }
+  };
 
   // Clock ticker
   useEffect(() => {
@@ -220,6 +255,7 @@ export const AgentDashboard: React.FC = () => {
             setStatusSeconds(0);
             invitation.stateChange.addListener((st) => {
               if (st === SessionState.Established) {
+                attachRemoteAudio(invitation);
                 setIncomingInvitation(null);
                 setCallStatus('CONNECTED');
                 setCallStartTime(new Date());
@@ -389,6 +425,7 @@ export const AgentDashboard: React.FC = () => {
           setStatusSeconds(0);
           inviter.stateChange.addListener((st) => {
             if (st === SessionState.Established) {
+              attachRemoteAudio(inviter);
               setCallStatus('CONNECTED');
               setCallStartTime(new Date());
               setCallSeconds(0);
@@ -601,6 +638,7 @@ export const AgentDashboard: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-[#F4F6FA] text-slate-800 flex flex-col font-sans">
+      <audio ref={remoteAudioRef} autoPlay playsInline />
       {/* Top White VICIdial Header Bar */}
       <header className="h-12 bg-white border-b border-slate-200 px-3 flex items-center justify-between sticky top-0 z-30">
         <div className="flex items-center gap-3">
@@ -1215,7 +1253,7 @@ export const AgentDashboard: React.FC = () => {
                 {isOnHold ? 'Resume' : 'Hold'}
               </button>
               <button
-                onClick={() => setIsMuted((m) => !m)}
+                onClick={toggleMute}
                 className={`py-1 rounded font-semibold flex items-center justify-center gap-0.5 ${isMuted ? 'bg-red-500 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}`}
               >
                 {isMuted ? <MicOff className="w-3 h-3" /> : <Mic className="w-3 h-3" />}
