@@ -28,6 +28,7 @@ import {
 import { CallRecordingsPanel } from '../components/CallRecordingsPanel';
 import { Layout, NavItem } from '../components/Layout';
 import { RealTimeMonitorPanel } from '../components/RealTimeMonitorPanel';
+import { VicidialProPanel } from '../components/VicidialProPanel';
 import { useAuth } from '../context/AuthContext';
 import { apiRequest, downloadFile } from '../lib/api';
 import { copyToClipboard } from '../lib/clipboard';
@@ -70,6 +71,7 @@ export const CompanyDashboard: React.FC = () => {
   const navItems: NavItem[] = [
     { id: 'overview', label: 'Company Overview', icon: <LayoutDashboard className="w-4 h-4" /> },
     { id: 'realtime', label: 'Real-Time Monitor', icon: <Activity className="w-4 h-4" /> },
+    { id: 'vicidial_pro', label: 'VICIdial+ & AI Suite', icon: <ShieldAlert className="w-4 h-4" /> },
     { id: 'team', label: 'Users & Agents', icon: <Users className="w-4 h-4" /> },
     { id: 'campaigns', label: 'Campaigns & Dialer', icon: <Megaphone className="w-4 h-4" /> },
     { id: 'crm', label: 'CRM & Leads', icon: <Users className="w-4 h-4" /> },
@@ -1037,6 +1039,10 @@ export const CompanyDashboard: React.FC = () => {
           </div>
           <button type="submit" className="btn-primary">Save Company Settings</button>
         </form>
+      )}
+
+      {tab === 'vicidial_pro' && (
+        <VicidialProPanel campaigns={campaigns} calls={calls} recordings={recordings} />
       )}
 
       {tab === 'support' && (

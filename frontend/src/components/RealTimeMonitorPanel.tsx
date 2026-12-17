@@ -20,6 +20,19 @@ export const RealTimeMonitorPanel: React.FC = () => {
   const [intervalSec, setIntervalSec] = useState<number>(5);
   const [checking, setChecking] = useState(false);
   const [error, setError] = useState('');
+  const [spyMsg, setSpyMsg] = useState('');
+
+  const startSpy = async (callId: string, mode: 'listen' | 'whisper' | 'barge') => {
+    try {
+      const res = await apiRequest('/vicidial/spy/start', {
+        method: 'POST',
+        body: JSON.stringify({ call_id: callId, mode }),
+      });
+      setSpyMsg(`Live ${mode.toUpperCase()} active on call ${callId.slice(0, 8)} — ${res.asterisk?.message || 'Connected'}`);
+    } catch (e: any) {
+      setSpyMsg(e.message || 'Spy request failed');
+    }
+  };
 
   const runLiveCheck = async () => {
     setChecking(true);
@@ -180,19 +193,48 @@ export const RealTimeMonitorPanel: React.FC = () => {
               <h3 className="font-semibold text-sm flex items-center gap-2">
                 <PhoneCall className="w-4 h-4 text-[#8B5CF6]" /> Active & Queued Calls ({data.active_calls_list.length})
               </h3>
+              {spyMsg && (
+                <div className="p-2 rounded bg-violet-500/15 border border-violet-500/40 text-violet-300 text-xs flex justify-between items-center">
+                  <span>{spyMsg}</span>
+                  <button onClick={() => setSpyMsg('')} className="ml-2 font-bold">×</button>
+                </div>
+              )}
               {data.active_calls_list.length === 0 ? (
                 <p className="text-xs text-slate-400 py-4">No active or queued calls at this moment.</p>
               ) : (
                 <div className="space-y-2 max-h-64 overflow-y-auto text-xs">
                   {data.active_calls_list.map((c: any) => (
-                    <div key={c.id} className="p-2.5 rounded-lg bg-slate-50 dark:bg-[#111827] flex justify-between items-center">
+                    <div key={c.id} className="p-2.5 rounded-lg bg-slate-50 dark:bg-[#111827] flex flex-wrap justify-between items-center gap-2">
                       <div>
                         <span className="font-mono font-semibold">{c.caller_id} → {c.destination}</span>
                         <div className="text-slate-400">{c.direction} • {c.dial_mode}</div>
                       </div>
-                      <span className="px-2 py-0.5 rounded-full bg-[#8B5CF6]/20 text-[#A78BFA] font-semibold uppercase">
-                        {c.status}
-                      </span>
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          onClick={() => startSpy(c.id, 'listen')}
+                          className="px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 hover:bg-cyan-500/30 font-semibold"
+                          title="Listen silently (ChanSpy)"
+                        >
+                          Listen
+                        </button>
+                        <button
+                          onClick={() => startSpy(c.id, 'whisper')}
+                          className="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 hover:bg-amber-500/30 font-semibold"
+                          title="Whisper to Agent only"
+                        >
+                          Whisper
+                        </button>
+                        <button
+                          onClick={() => startSpy(c.id, 'barge')}
+                          className="px-2 py-0.5 rounded bg-red-500/20 text-red-300 hover:bg-red-500/30 font-semibold"
+                          title="Barge-in to 3-way call"
+                        >
+                          Barge
+                        </button>
+                        <span className="px-2 py-0.5 rounded-full bg-[#8B5CF6]/20 text-[#A78BFA] font-semibold uppercase">
+                          {c.status}
+                        </span>
+                      </div>
                     </div>
                   ))}
                 </div>

@@ -175,6 +175,99 @@ class AsteriskService:
                 raise TelephonyUnavailableError(f"Asterisk channel action '{action}' failed: {resp.text}")
             return {"channel_id": channel_id, "action": action, "status": "ok"}
 
+    async def start_chan_spy(
+        self,
+        target_channel: str,
+        supervisor_endpoint: str,
+        mode: str = "listen",
+    ) -> Dict[str, Any]:
+        """
+        Starts live supervisor Listen / Whisper / Barge-in via Asterisk ARI Snoop channel.
+        mode: 'listen' (spy=both, whisper=none), 'whisper' (spy=both, whisper=out), 'barge' (spy=both, whisper=both).
+        """
+        status = await self.check_health()
+        if not status["ari_reachable"]:
+            return {
+                "connected": False,
+                "mode": mode,
+                "channel_id": None,
+                "message": "Asterisk ARI not connected — recorded spy audit session in software mode.",
+            }
+        whisper_map = {"listen": "none", "whisper": "out", "barge": "both"}
+        whisper = whisper_map.get(mode, "none")
+        async with httpx.AsyncClient(timeout=5.0) as client:
+            resp = await client.post(
+                f"{settings.ASTERISK_ARI_URL.rstrip('/')}/channels/{target_channel}/snoop",
+                auth=(settings.ASTERISK_ARI_USER, settings.ASTERISK_ARI_SECRET),
+                params={
+                    "spy": "both",
+                    "whisper": whisper,
+                    "app": "nextgen-spy",
+                    "snoopId": f"spy-{supervisor_endpoint}",
+                },
+            )
+            if resp.status_code >= 400:
+                raise TelephonyUnavailableError(f"Asterisk ARI snoop failed: {resp.text}")
+            data = resp.json()
+            return {"connected": True, "mode": mode, "channel_id": data.get("id"), "message": "Live snoop active"}
+
+    async def drop_voicemail(self, channel_id: str, media_uri: str) -> Dict[str, Any]:
+        """Plays a pre-recorded voicemail drop into an active channel via Asterisk ARI."""
+        status = await self.check_health()
+        if not status["ari_reachable"]:
+            return {
+                "connected": False,
+                "media": media_uri,
+                "message": "Asterisk ARI not connected — voicemail drop logged in software mode.",
+            }
+        async with httpx.AsyncClient(timeout=5.0) as client:
+            resp = await client.post(
+                f"{settings.ASTERISK_ARI_URL.rstrip('/')}/channels/{channel_id}/play",
+                auth=(settings.ASTERISK_ARI_USER, settings.ASTERISK_ARI_SECRET),
+                params={"media": media_uri},
+            )
+            if resp.status_code >= 400:
+                raise TelephonyUnavailableError(f"Asterisk voicemail playback failed: {resp.text}")
+            return {"connected": True, "media": media_uri, "playback": resp.json()}
+
+    async def transfer_call(
+        self,
+        channel_id: str,
+        target: str,
+        transfer_type: str = "warm",
+    ) -> Dict[str, Any]:
+        """Executes cold transfer, warm consult transfer, or 3-way conference bridge via Asterisk ARI."""
+        status = await self.check_health()
+        if not status["ari_reachable"]:
+            return {
+                "connected": False,
+                "transfer_type": transfer_type,
+                "target": target,
+                "message": f"{transfer_type.title()} transfer to {target} logged (connect Asterisk ARI for live bridging).",
+            }
+        base = settings.ASTERISK_ARI_URL.rstrip("/")
+        auth = (settings.ASTERISK_ARI_USER, settings.ASTERISK_ARI_SECRET)
+        async with httpx.AsyncClient(timeout=5.0) as client:
+            if transfer_type == "cold":
+                resp = await client.post(
+                    f"{base}/channels/{channel_id}/redirect",
+                    auth=auth,
+                    params={"endpoint": target},
+                )
+            elif transfer_type in ("warm", "conference_3way"):
+                # Place customer on hold and originate leg to closer/target
+                await client.post(f"{base}/channels/{channel_id}/hold", auth=auth)
+                resp = await client.post(
+                    f"{base}/channels",
+                    auth=auth,
+                    params={"endpoint": target, "context": "nextgen-transfer", "extension": target},
+                )
+            else:
+                raise ValueError(f"Unsupported transfer_type: {transfer_type}")
+            if resp.status_code >= 400:
+                raise TelephonyUnavailableError(f"Asterisk {transfer_type} transfer failed: {resp.text}")
+            return {"connected": True, "transfer_type": transfer_type, "target": target, "status": "ok"}
+
     @staticmethod
     def render_pjsip_extension_config(
         tenant_slug: str,

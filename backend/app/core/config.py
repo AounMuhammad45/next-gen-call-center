@@ -41,6 +41,16 @@ class Settings(BaseSettings):
     RECORDINGS_DIR: str = "./recordings"
     DEFAULT_RECORDING_RETENTION_DAYS: int = 90
 
+    # Cloud S3-compatible Recording Storage (AWS S3 / Cloudflare R2 / Tigris)
+    AWS_ENDPOINT_URL_S3: str = ""
+    AWS_ACCESS_KEY_ID: str = ""
+    AWS_SECRET_ACCESS_KEY: str = ""
+    AWS_REGION: str = "us-east-1"
+    S3_RECORDINGS_BUCKET: str = "nextgen-recordings"
+
+    # Optional AI Provider Key for Call Summary & QA (falls back to built-in deterministic NLP analyzer if unset)
+    OPENAI_API_KEY: str = ""
+
     PAYMENT_PROVIDER: str = "sandbox"
 
     SUPER_ADMIN_EMAIL: str = "owner@nextgendialer.com"

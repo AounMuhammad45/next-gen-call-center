@@ -30,6 +30,7 @@ import {
 import { CallRecordingsPanel } from '../components/CallRecordingsPanel';
 import { Layout, NavItem } from '../components/Layout';
 import { RealTimeMonitorPanel } from '../components/RealTimeMonitorPanel';
+import { VicidialProPanel } from '../components/VicidialProPanel';
 import { useAuth } from '../context/AuthContext';
 import { apiRequest, downloadFile } from '../lib/api';
 import { copyToClipboard } from '../lib/clipboard';
@@ -56,6 +57,7 @@ export const SupervisorDashboard: React.FC = () => {
   const navItems: NavItem[] = [
     { id: 'wallboard', label: 'Live Wallboard', icon: <LayoutDashboard className="w-4 h-4" /> },
     { id: 'realtime', label: 'Real-Time Monitor', icon: <Activity className="w-4 h-4" /> },
+    { id: 'vicidial_pro', label: 'VICIdial+ & AI Suite', icon: <ShieldAlert className="w-4 h-4" /> },
     { id: 'agents', label: 'Agent Monitoring', icon: <Users className="w-4 h-4" /> },
     { id: 'campaigns', label: 'Campaigns', icon: <Megaphone className="w-4 h-4" /> },
     { id: 'calls', label: 'Active & Call History', icon: <PhoneCall className="w-4 h-4" /> },
@@ -425,6 +427,10 @@ export const SupervisorDashboard: React.FC = () => {
             </div>
           ))}
         </div>
+      )}
+
+      {tab === 'vicidial_pro' && (
+        <VicidialProPanel campaigns={campaigns} calls={calls} />
       )}
 
       {tab === 'recordings' && (

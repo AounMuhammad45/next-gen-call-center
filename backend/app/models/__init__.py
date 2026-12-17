@@ -5,6 +5,23 @@ from app.models.crm import Customer, CustomerNote, FollowUp, Lead
 from app.models.support import AuditLog, Notification, SupportTicket, TicketMessage
 from app.models.telephony import Call, CallDisposition, CallEvent, CallRecording
 from app.models.tenant import Company, GlobalConfig, Tenant
+from app.models.vicidial_plus import (
+    AgentPauseLog,
+    CallerIdPool,
+    CallQaAnalysis,
+    CallSpySession,
+    CampaignDialerConfig,
+    HopperEntry,
+    LeadList,
+    LeadListItem,
+    LeadRecycleRule,
+    MessageLog,
+    MessageTemplate,
+    PauseCode,
+    RecordingCloudObject,
+    ScheduledCallback,
+    VoicemailDrop,
+)
 from app.models.workforce import Agent, SipExtension, SipProvider, Supervisor
 
 __all__ = [
@@ -40,4 +57,19 @@ __all__ = [
     "TicketMessage",
     "Notification",
     "AuditLog",
+    "CampaignDialerConfig",
+    "VoicemailDrop",
+    "LeadList",
+    "LeadListItem",
+    "HopperEntry",
+    "LeadRecycleRule",
+    "PauseCode",
+    "AgentPauseLog",
+    "ScheduledCallback",
+    "CallerIdPool",
+    "CallSpySession",
+    "CallQaAnalysis",
+    "MessageTemplate",
+    "MessageLog",
+    "RecordingCloudObject",
 ]

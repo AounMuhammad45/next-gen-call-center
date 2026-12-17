@@ -9,6 +9,7 @@ import { PlatformDashboard } from './pages/PlatformDashboard';
 import { CompanyDashboard } from './pages/CompanyDashboard';
 import { SupervisorDashboard } from './pages/SupervisorDashboard';
 import { AgentDashboard } from './pages/AgentDashboard';
+import { WallboardPage } from './pages/WallboardPage';
 
 class AppErrorBoundary extends React.Component<
   { children: React.ReactNode },
@@ -77,6 +78,10 @@ const AppRouter: React.FC = () => {
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     );
+  }
+
+  if (window.location.pathname === '/wallboard') {
+    return <WallboardPage />;
   }
 
   switch (user.role) {

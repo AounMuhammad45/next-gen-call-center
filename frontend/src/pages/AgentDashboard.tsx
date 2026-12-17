@@ -26,6 +26,7 @@ import {
   Users,
 } from 'lucide-react';
 import { Inviter, Registerer, SessionState, UserAgent } from 'sip.js';
+import { AgentProDrawer } from '../components/AgentProDrawer';
 import { CallRecordingsPanel } from '../components/CallRecordingsPanel';
 import { useAuth } from '../context/AuthContext';
 import { apiRequest } from '../lib/api';
@@ -772,6 +773,26 @@ export const AgentDashboard: React.FC = () => {
 
           {navTab === 'dashboard' && (
             <>
+              <AgentProDrawer
+                activeCallId={activeCallId}
+                campaignId={selectedCampaignId || null}
+                customer={{
+                  id: form.id || undefined,
+                  first_name: form.first_name,
+                  last_name: form.last_name,
+                  phone: form.phone || dialNumber,
+                  city: form.city,
+                }}
+                callStatus={callStatus}
+                onDialNumber={(phone) => {
+                  setDialNumber(phone);
+                  handleDial(phone);
+                }}
+                onStatusChange={(st) => {
+                  if (st === 'ready') setCallStatus('READY');
+                  if (st === 'pause') setCallStatus('PAUSED');
+                }}
+              />
               {/* Customer Information / Script White Card */}
               <div className="bg-white rounded-lg border border-slate-200 shadow-sm overflow-hidden">
                 <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50/70 px-3 pt-2">
